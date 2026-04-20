@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Éclypse - Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <h1>🕵️ ÉCLYPSE</h1>
+        <p class="subtitle">La ville a perdu 40 000 habitants... Êtes-vous prêt ?</p>
+
+        <!-- Message d'erreur -->
+        <div th:if="${error}" class="error-message">
+            <p th:text="${error}"></p>
+        </div>
+
+        <!-- Formulaire Login -->
+        <div class="form-box">
+            <h2>Connexion</h2>
+            <form th:action="@{/login}" method="post">
+                <input type="text" name="username" placeholder="Nom d'utilisateur" required/>
+                <input type="password" name="password" placeholder="Mot de passe" required/>
+                <button type="submit">SE CONNECTER</button>
+            </form>
+        </div>
+
+        <!-- Formulaire Register -->
+        <div class="form-box">
+            <h2>Nouveau joueur</h2>
+            <form th:action="@{/register}" method="post">
+                <input type="text" name="username" placeholder="Nom d'utilisateur" required/>
+                <input type="password" name="password" placeholder="Mot de passe" required/>
+                <button type="submit">S'INSCRIRE</button>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

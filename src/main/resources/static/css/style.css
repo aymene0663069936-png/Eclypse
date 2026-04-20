@@ -1,0 +1,327 @@
+/* ===== GENERAL ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    color: #e0e0e0;
+}
+
+/* ===== LOGIN PAGE ===== */
+.login-body, body:not(.levels-body) {
+    background: url('/images/bg-login.jpg') center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    text-align: center;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    background: rgba(0, 0, 30, 0.85);
+    border-radius: 15px;
+    border: 1px solid #1a3a6b;
+}
+
+h1 {
+    font-size: 3em;
+    color: #4fc3f7;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px #4fc3f7;
+}
+
+.subtitle {
+    color: #90caf9;
+    font-style: italic;
+    margin-bottom: 40px;
+}
+
+.form-box {
+    background-color: rgba(10, 20, 50, 0.9);
+    border: 1px solid #1a3a6b;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 20px;
+}
+
+.form-box h2 {
+    color: #4fc3f7;
+    margin-bottom: 20px;
+}
+
+.form-box input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    background-color: rgba(255,255,255,0.1);
+    border: 1px solid #1a3a6b;
+    border-radius: 5px;
+    color: #e0e0e0;
+    font-size: 1em;
+}
+
+.form-box input:focus {
+    outline: none;
+    border-color: #4fc3f7;
+}
+
+.form-box button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #1565c0, #4fc3f7);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+    letter-spacing: 2px;
+}
+
+.form-box button:hover {
+    background: linear-gradient(135deg, #4fc3f7, #1565c0);
+}
+
+.error-message {
+    background-color: rgba(21, 101, 192, 0.3);
+    border: 1px solid #4fc3f7;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 20px;
+    color: #4fc3f7;
+}
+
+/* ===== LEVELS PAGE ===== */
+.levels-body {
+    background: url('/images/bg-space.jpg') center/cover no-repeat fixed;
+    display: block;
+    padding: 0;
+}
+
+/* HEADER */
+.levels-header {
+    background: rgba(0, 0, 30, 0.85);
+    border-bottom: 2px solid #4fc3f7;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.levels-header h1 {
+    font-size: 2em;
+    color: #4fc3f7;
+    text-shadow: 0 0 15px #4fc3f7;
+    margin: 0;
+}
+
+/* BOX JOUEUR */
+.player-box {
+    position: relative;
+}
+
+.player-btn {
+    background: linear-gradient(135deg, #1565c0, #0d47a1);
+    color: white;
+    border: 1px solid #4fc3f7;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.player-btn:hover {
+    background: linear-gradient(135deg, #4fc3f7, #1565c0);
+}
+
+.player-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 50px;
+    background: rgba(0, 0, 50, 0.95);
+    border: 1px solid #4fc3f7;
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 250px;
+    z-index: 100;
+}
+
+.player-dropdown.visible {
+    display: block;
+}
+
+.player-dropdown p {
+    margin-bottom: 10px;
+    color: #e0e0e0;
+}
+
+.player-dropdown hr {
+    border-color: #1a3a6b;
+    margin: 10px 0;
+}
+
+.btn-logout {
+    display: block;
+    background: linear-gradient(135deg, #c62828, #e53935);
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    text-decoration: none;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.btn-sound {
+    width: 100%;
+    background: linear-gradient(135deg, #1565c0, #4fc3f7);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* TITRE */
+.levels-title {
+    text-align: center;
+    padding: 30px;
+    color: #90caf9;
+    font-style: italic;
+    font-size: 1.2em;
+    text-shadow: 0 0 10px #4fc3f7;
+}
+
+/* NIVEAUX */
+.levels-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 20px 40px;
+    flex-wrap: wrap;
+}
+
+/* DOSSIER CARD — شكل ملف */
+.dossier-card {
+    width: 280px;
+    filter: drop-shadow(0 0 15px rgba(79, 195, 247, 0.3));
+    transition: transform 0.3s;
+}
+
+.dossier-card:hover {
+    transform: translateY(-8px);
+    filter: drop-shadow(0 0 25px rgba(79, 195, 247, 0.6));
+}
+
+.dossier-card.locked {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Tab الملف */
+.dossier-tab {
+    background: linear-gradient(135deg, #1565c0, #0d47a1);
+    color: #4fc3f7;
+    padding: 8px 20px;
+    border-radius: 8px 8px 0 0;
+    font-size: 0.85em;
+    letter-spacing: 3px;
+    display: inline-block;
+    border: 1px solid #4fc3f7;
+    border-bottom: none;
+    margin-left: 15px;
+}
+
+/* محتوى الملف */
+.dossier-content {
+    background: rgba(0, 0, 50, 0.9);
+    border: 2px solid #4fc3f7;
+    border-radius: 0 8px 8px 8px;
+    padding: 30px;
+    text-align: center;
+}
+
+.dossier-content h2 {
+    font-size: 2.5em;
+    color: #ffffff;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #4fc3f7;
+}
+
+.dossier-question {
+    color: #90caf9;
+    font-style: italic;
+    margin-bottom: 25px;
+}
+
+/* BOUTONS */
+.btn-jouer {
+    display: block;
+    background: linear-gradient(135deg, #1565c0, #4fc3f7);
+    color: white;
+    padding: 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.btn-jouer:hover {
+    background: linear-gradient(135deg, #4fc3f7, #1565c0);
+}
+
+.btn-reprendre {
+    display: block;
+    background: linear-gradient(135deg, #f57f17, #ffb300);
+    color: white;
+    padding: 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.btn-termine {
+    color: #69f0ae;
+    font-size: 1.5em;
+    margin: 10px 0;
+}
+
+.btn-verrouille {
+    font-size: 2em;
+    color: #546e7a;
+}
+
+.btn-bloque {
+    color: #ef5350;
+    font-size: 1.2em;
+}
+
+.score-info {
+    color: #ffd54f;
+    margin-top: 10px;
+    font-size: 0.95em;
+}
+
+.lock-info {
+    color: #546e7a;
+    font-size: 0.85em;
+    margin-top: 10px;
+}
+
+/* FOOTER */
+.levels-footer {
+    text-align: center;
+    padding: 40px;
+    color: #546e7a;
+    font-style: italic;
+    border-top: 1px solid #1a3a6b;
+    margin-top: 40px;
+}

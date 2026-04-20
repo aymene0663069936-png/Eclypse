@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Éclypse - Dossiers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="levels-body">
+
+    <!-- HEADER -->
+    <div class="levels-header">
+        <h1>🔭 ÉCLYPSE</h1>
+
+        <!-- BOX JOUEUR -->
+        <div class="player-box">
+            <button class="player-btn" onclick="togglePlayerInfo()">
+                👤 <span th:text="${joueur.username}"></span> ▼
+            </button>
+            <div class="player-dropdown" id="playerDropdown">
+                <p>🚀 Détective : <strong th:text="${joueur.username}"></strong></p>
+                <p>⭐ Score total : <strong th:text="${joueur.scoreTotal}"></strong> pts</p>
+                <hr>
+                <a href="/logout" class="btn-logout">🚪 Se déconnecter</a>
+                <button class="btn-sound" onclick="toggleSound()">🔊 Son</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TITRE -->
+    <div class="levels-title">
+        <p>✨ Trois dossiers classés SECRET vous attendent dans la galaxie... ✨</p>
+    </div>
+
+    <!-- NIVEAUX -->
+    <div class="levels-container">
+
+        <!-- NIVEAU 1 -->
+        <div class="dossier-card">
+            <div class="dossier-tab">DOSSIER 01</div>
+            <div class="dossier-content">
+                <h2>QUI ?</h2>
+                <p class="dossier-question">Qui est le suspect principal ?</p>
+
+                <div th:if="${partie1 == null}">
+                    <a th:href="@{/level/1/play}" class="btn-jouer">▶ Commencer</a>
+                    <p class="score-info">⭐ Score : 0 pts</p>
+                </div>
+                <div th:if="${partie1 != null and partie1.status == 'IN_PROGRESS'}">
+                    <a th:href="@{/level/1/play}" class="btn-reprendre">🔁 Reprendre</a>
+                    <p class="score-info">⭐ Score : <span th:text="${partie1.score}"></span> pts</p>
+                </div>
+                <div th:if="${partie1 != null and partie1.status == 'WON'}">
+                    <p class="btn-termine">✅ Terminé</p>
+                    <p class="score-info">⭐ Score : <span th:text="${partie1.score}"></span> pts</p>
+                </div>
+                <div th:if="${partie1 != null and partie1.status == 'LOST'}">
+                    <p class="btn-bloque">⛔ Bloqué</p>
+                    <p class="score-info">⭐ Score : <span th:text="${partie1.score}"></span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NIVEAU 2 -->
+        <div class="dossier-card" th:classappend="${joueur.lastLevelUnlocked < 2} ? 'locked' : ''">
+            <div class="dossier-tab">DOSSIER 02</div>
+            <div class="dossier-content">
+                <h2>OÙ ?</h2>
+                <p class="dossier-question">Où se cache la preuve ?</p>
+
+                <div th:if="${joueur.lastLevelUnlocked < 2}">
+                    <p class="btn-verrouille">🔒 Verrouillé</p>
+                    <p class="lock-info">Terminez le Dossier 01 pour débloquer</p>
+                </div>
+                <div th:if="${joueur.lastLevelUnlocked >= 2 and partie2 == null}">
+                    <a th:href="@{/level/2/play}" class="btn-jouer">▶ Commencer</a>
+                    <p class="score-info">⭐ Score : 0 pts</p>
+                </div>
+                <div th:if="${partie2 != null and partie2.status == 'IN_PROGRESS'}">
+                    <a th:href="@{/level/2/play}" class="btn-reprendre">🔁 Reprendre</a>
+                    <p class="score-info">⭐ Score : <span th:text="${partie2.score}"></span> pts</p>
+                </div>
+                <div th:if="${partie2 != null and partie2.status == 'WON'}">
+                    <p class="btn-termine">✅ Terminé</p>
+                    <p class="score-info">⭐ Score : <span th:text="${partie2.score}"></span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NIVEAU 3 -->
+        <div class="dossier-card" th:classappend="${joueur.lastLevelUnlocked < 3} ? 'locked' : ''">
+            <div class="dossier-tab">DOSSIER 03</div>
+            <div class="dossier-content">
+                <h2>POURQUOI ?</h2>
+                <p class="dossier-question">Pourquoi tout a disparu ?</p>
+
+                <div th:if="${joueur.lastLevelUnlocked < 3}">
+                    <p class="btn-verrouille">🔒 Verrouillé</p>
+                    <p class="lock-info">Terminez le Dossier 02 pour débloquer</p>
+                </div>
+                <div th:if="${joueur.lastLevelUnlocked >= 3 and partie3 == null}">
+                    <a th:href="@{/level/3/play}" class="btn-jouer">▶ Commencer</a>
+                    <p class="score-info">⭐ Score : 0 pts</p>
+                </div>
+                <div th:if="${partie3 != null and partie3.status == 'IN_PROGRESS'}">
+                    <a th:href="@{/level/3/play}" class="btn-reprendre">🔁 Reprendre</a>
+                    <p class="score-info">⭐ Score : <span th:text="${partie3.score}"></span> pts</p>
+                </div>
+                <div th:if="${partie3 != null and partie3.status == 'WON'}">
+                    <p class="btn-termine">✅ Terminé</p>
+                    <p class="score-info">⭐ Score : <span th:text="${partie3.score}"></span> pts</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="levels-footer">
+        <p>"Dans la galaxie Éclypse, 40 000 âmes ont disparu... La vérité vous attend, Détective."</p>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Afficher/Cacher le box du joueur
+        function togglePlayerInfo() {
+            const dropdown = document.getElementById('playerDropdown');
+            dropdown.classList.toggle('visible');
+        }
+
+        // Couper/Activer le son
+        let soundOn = true;
+        function toggleSound() {
+            soundOn = !soundOn;
+            const btn = document.querySelector('.btn-sound');
+            btn.textContent = soundOn ? '🔊 Son' : '🔇 Muet';
+        }
+    </script>
+
+</body>
+</html>
