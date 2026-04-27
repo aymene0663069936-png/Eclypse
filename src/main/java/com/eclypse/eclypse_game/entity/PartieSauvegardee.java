@@ -28,14 +28,39 @@ public class PartieSauvegardee {
     private int chances = 3;
 
     @Column(name = "temps_restant")
-    private int tempsRestant = 300; // en secondes
+    private int tempsRestant = 120;
 
     @Column(name = "locked_until")
     private LocalDateTime lockedUntil;
 
+    @Column(name = "cartes_decouvertes", length = 200)
+    private String cartesDecouvertes = "[]";
+
+    @Column(name = "aides_utilisees", length = 200)
+    private String aidesUtilisees = "[]";
+
+    @Column(name = "tentatives_mauvaises")
+    private int tentativesMauvaises = 0;
+
+    @Column(name = "bombes_touchees")
+    private int bombesTouchees = 0;
+
+    /**
+     * JSON array des IDs de cartes dans l'ordre d'affichage de la grille.
+     * Généré au createPartie/restart. Sauvegardé pour que la reprise
+     * affiche les cartes exactement dans le même ordre.
+     * Exemple : "[12,7,3,15,2,9,1,14,6]"
+     */
+    @Column(name = "cartes_order", length = 500)
+    private String cartesOrder = "[]";
+
     @Column(name = "date_sauvegarde")
     private LocalDateTime dateSauvegarde;
 
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int scoreGagne = 0;
+    
+    
     @PrePersist
     @PreUpdate
     public void preSave() {
@@ -69,4 +94,24 @@ public class PartieSauvegardee {
 
     public LocalDateTime getDateSauvegarde() { return dateSauvegarde; }
     public void setDateSauvegarde(LocalDateTime dateSauvegarde) { this.dateSauvegarde = dateSauvegarde; }
+
+    public String getCartesDecouvertes() { return cartesDecouvertes; }
+    public void setCartesDecouvertes(String cartesDecouvertes) { this.cartesDecouvertes = cartesDecouvertes; }
+
+    public String getAidesUtilisees() { return aidesUtilisees; }
+    public void setAidesUtilisees(String aidesUtilisees) { this.aidesUtilisees = aidesUtilisees; }
+
+    public int getTentativesMauvaises() { return tentativesMauvaises; }
+    public void setTentativesMauvaises(int tentativesMauvaises) { this.tentativesMauvaises = tentativesMauvaises; }
+
+    public int getBombesTouchees() { return bombesTouchees; }
+    public void setBombesTouchees(int bombesTouchees) { this.bombesTouchees = bombesTouchees; }
+
+    public String getCartesOrder() { return cartesOrder; }
+    public void setCartesOrder(String cartesOrder) { this.cartesOrder = cartesOrder; }
+
+    public int getScoreGagne() { return scoreGagne; }
+    public void setScoreGagne(int scoreGagne) { this.scoreGagne = scoreGagne; }
+
+
 }

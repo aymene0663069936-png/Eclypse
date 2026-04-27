@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Éclypse — Dossier 0' + ${niveau.numero}">Éclypse — Dossier</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/game.css}">
+     <th:block th:replace="layout :: baseHead"></th:block>
+    <script th:src="@{/js/sound.js}"></script>
+</head>
+<body class="game-body">
+
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.GAME_CONFIG = {
+        niveauNumero       : /*[[${niveau.numero}]]*/               1,
+        tempsLimite        : /*[[${partie.tempsRestant}]]*/         120,
+        tempsTotal         : /*[[${niveau.tempsLimite}]]*/          120,
+        chances            : /*[[${partie.chances}]]*/              3,
+        scoreInitial       : /*[[${partie.score}]]*/                0,
+        tentativesMauvaises: /*[[${partie.tentativesMauvaises}]]*/ 0,
+        bombesTouchees     : /*[[${partie.bombesTouchees}]]*/       0,
+        niveauTitre        : /*[[${niveau.titre}]]*/                'QUI ?',
+        totalPaires        : /*[[${totalPaires}]]*/                 3,
+        gridClass          : /*[[${gridClass}]]*/                   'grid-3x3'
+    };
+    window.CARTES_DATA        = /*[[${cartesJSON}]]*/            [];
+    window.PAIRES_DECOUVERTES = /*[[${cartesDecouvertesJSON}]]*/ [];
+    window.AIDES_UTILISEES    = /*[[${aidesUtiliseesJSON}]]*/    [];
+    /*]]>*/
+</script>
+
+<!-- HEADER-->
+<header class="game-header">
+
+    <div class="game-header-left">
+        <a href="/levels" class="btn-back-home" title="Retour aux dossiers">🗂</a>
+        <a href="/leaderboard" class="btn-back-home" title="Classement mondial">🏆</a>
+        <div class="dossier-id">
+            <span class="dossier-label">DOSSIER</span>
+            <span class="dossier-num"
+                  th:text="${niveau.numero < 10 ? '0' + niveau.numero : niveau.numero}">01</span>
+        </div>
+        <span class="dossier-titre" th:text="${niveau.titre}">QUI ?</span>
+    </div>
+
+    <div class="game-header-center">
+        <div class="game-timer" id="gameTimer">
+            <span>⏱</span>
+            <span id="timerDisplay">05:00</span>
+        </div>
+    </div>
+
+    <div class="game-header-right">
+        <div class="score-box">
+            <span class="score-label">SCORE</span>
+            <span class="score-value" id="scoreDisplay">1000</span>
+        </div>
+        <div class="chances-box" id="chancesDisplay"></div>
+        <button class="btn-pause-icon" onclick="GameEngine.pause()" title="Pause / Quitter">⏸</button>
+        <button class="btn-sound-icon" id="soundToggleBtn"
+                onclick="GameEngine.toggleSound()"
+                title="Activer / Désactiver les sons du jeu">🔊</button>
+        <button class="btn-bg-sound" id="btnBgSound"
+                onclick="toggleBgSound()"
+                title="Activer / Désactiver la musique de fond"
+                style="background:rgba(255,255,255,0.06);border:1px solid rgba(79,195,247,0.3);color:#4fc3f7;width:36px;height:36px;border-radius:50%;font-size:1em;cursor:pointer;transition:all 0.2s;">🎵</button>
+    </div>
+</header>
+
+<!-- ZONE PRINCIPALE -->
+<main class="game-main">
+
+    <section class="game-left">
+        <div class="card-grid" id="cardGrid" th:classappend="${gridClass}"></div>
+
+        <div class="help-panel" id="helpPanel">
+            <span class="help-panel-title">Cartes d'aide :</span>
+
+            <button class="btn-aide btn-indice" id="btnIndice"
+                    onclick="GameEngine.useAide('INDICE')"
+                    title="Donne une direction logique — Pénalité −10% du score">
+                <span class="aide-icon">💡</span>
+                <span class="aide-label">Indice</span>
+                <span class="aide-penalty">−10%</span>
+            </button>
+
+            <button class="btn-aide btn-elimination" id="btnElimination"
+                    onclick="GameEngine.useAide('ELIMINATION')"
+                    title="Élimine une carte fausse — Pénalité −20% du score">
+                <span class="aide-icon">❌</span>
+                <span class="aide-label">Éliminer</span>
+                <span class="aide-penalty">−20%</span>
+            </button>
+
+            <button class="btn-aide btn-revelation" id="btnRevelation"
+                    onclick="GameEngine.useAide('REVELATION')"
+                    title="Montre la carte solution 2s — Pénalité −50% du score ET −45s — Disponible à partir du niveau 3">
+                <span class="aide-icon">👁️</span>
+                <span class="aide-label">Révéler</span>
+                <span class="aide-penalty">−50% −45s</span>
+            </button>
+        </div>
+    </section>
+
+    <aside class="game-right">
+
+        <div class="mission-card">
+            <div class="mission-header">
+                <span class="mission-badge">🔭 MISSION</span>
+            </div>
+            <p class="mission-text" th:text="${niveau.descriptionMission}">
+                Description de la mission...
+            </p>
+        </div>
+
+        <!-- SECTION RÉPONSE avec verrou jusqu'à toutes paires trouvées -->
+        <div class="answer-section" id="answerSection">
+
+            <!-- Overlay de verrou -->
+            <div class="answer-lock-overlay" id="answerLockOverlay">
+                <span class="lock-icon">🔒</span>
+                <p class="lock-msg">Trouve toutes les paires pour débloquer</p>
+                <span class="lock-progress" id="lockProgress">0 /
+                    <span th:text="${totalPaires}">3</span> paires
+                </span>
+            </div>
+
+            <h3 class="answer-question" th:text="${niveau.question}">Question ?</h3>
+
+            <div class="answer-options" id="answerOptions">
+                <th:block th:each="option : ${reponseOptions}">
+                    <button class="answer-btn"
+                            th:data-value="${option}"
+                            th:text="${option}"
+                            onclick="GameEngine.selectAnswer(this)">
+                    </button>
+                </th:block>
+            </div>
+
+            <div class="validate-zone">
+                <div class="selected-display" id="selectedDisplay">
+                    <span class="selected-placeholder">Sélectionne ta réponse...</span>
+                </div>
+                <button class="btn-validate" id="btnValidate"
+                        onclick="GameEngine.validate()" disabled title="Valider ta réponse">
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- TRACKER PAIRES : généré dynamiquement par JS selon totalPaires -->
+        <div class="pairs-tracker">
+            <span class="pairs-label">Paires découvertes :</span>
+            <div class="pairs-dots" id="pairsDots"></div>
+        </div>
+
+    </aside>
+</main>
+
+<!-- MODAL PAUSE -->
+<div class="modal-overlay" id="pauseModal" style="display:none" aria-modal="true" role="dialog">
+    <div class="modal-box pause-box">
+        <div class="modal-icon-big">⏸</div>
+        <h2 class="modal-title">PAUSE</h2>
+        <p class="modal-sub">Mission suspendue, Détective</p>
+        <div class="modal-actions">
+            <button class="modal-btn btn-modal-primary" onclick="GameEngine.resume()">▶ Reprendre</button>
+            <button class="modal-btn btn-modal-secondary" onclick="GameEngine.restart()">🔄 Rejouer ce niveau</button>
+            <button class="modal-btn btn-modal-danger" onclick="GameEngine.quit()">🚪 Quitter (progression sauvegardée)</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL BOMBE -->
+<div class="modal-overlay" id="bombeModal" style="display:none" aria-modal="true" role="alertdialog">
+    <div class="modal-box bombe-box">
+        <div class="modal-icon-big bomb-anim">💣</div>
+        <h2 class="modal-title text-red">PIÈGE DÉCLENCHÉ !</h2>
+        <p class="modal-sub" id="bombeSubtitle">−20 secondes sur le chrono !</p>
+        <button class="modal-btn btn-modal-primary" onclick="GameEngine.closeBombeModal()">
+            Continuer l'enquête →
+        </button>
+    </div>
+</div>
+
+<!-- MODAL AIDE -->
+<div class="modal-overlay" id="aideModal" style="display:none" aria-modal="true" role="dialog">
+    <div class="modal-box aide-box">
+        <div class="modal-icon-big" id="aideModalIcon">💡</div>
+        <h2 class="modal-title" id="aideModalTitle">Indice</h2>
+        <p class="modal-text" id="aideModalMessage"></p>
+        <button class="modal-btn btn-modal-primary" onclick="GameEngine.closeAideModal()">Compris →</button>
+    </div>
+</div>
+
+<!-- MODAL RÉSULTAT -->
+<div class="modal-overlay" id="resultModal" style="display:none" aria-modal="true" role="dialog">
+    <div class="modal-box result-box" id="resultBox"></div>
+</div>
+
+<!-- TOAST -->
+<div class="notif-toast" id="notifToast" aria-live="polite">
+    <span id="notifMessage"></span>
+</div>
+
+<script th:src="@{/js/game.js}"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éclypse — 40 000 disparus</title>
+    <th:block th:replace="layout :: baseHead"></th:block>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /*  Landing page */
+        .home-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .home-logo {
+            font-size: 4.5em;
+            color: #4fc3f7;
+            letter-spacing: 10px;
+            text-shadow: 0 0 40px rgba(79, 195, 247, 0.9),
+                         0 0 80px rgba(79, 195, 247, 0.4);
+            margin-bottom: 6px;
+            font-family: 'Georgia', serif;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { text-shadow: 0 0 40px rgba(79,195,247,0.9); }
+            50%       { text-shadow: 0 0 70px rgba(79,195,247,1), 0 0 120px rgba(79,195,247,0.5); }
+        }
+
+        .home-tagline {
+            font-size: 1.15em;
+            color: #90caf9;
+            font-style: italic;
+            margin-bottom: 50px;
+            line-height: 1.7;
+            max-width: 520px;
+        }
+
+        .home-stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .stat-box {
+            background: rgba(0,0,40,0.7);
+            border: 1px solid rgba(79,195,247,0.25);
+            border-radius: 12px;
+            padding: 16px 28px;
+            backdrop-filter: blur(8px);
+        }
+        .stat-value { font-size: 2em; color: #4fc3f7; font-weight: bold; display: block; }
+        .stat-label { font-size: 0.72em; color: #8899bb; letter-spacing: 2px; }
+
+        .btn-play {
+            display: inline-block;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #1565c0, #4fc3f7);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-family: 'Georgia', serif;
+            letter-spacing: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 40px rgba(79,195,247,0.5),
+                        0 10px 30px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+            animation: btnGlow 2.5s ease-in-out infinite;
+        }
+        @keyframes btnGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(79,195,247,0.5); }
+            50%       { box-shadow: 0 0 70px rgba(79,195,247,0.9), 0 0 100px rgba(79,195,247,0.3); }
+        }
+        .btn-play:hover {
+            transform: translateY(-4px) scale(1.04);
+            background: linear-gradient(135deg, #4fc3f7, #1565c0);
+        }
+
+        .home-footer-text {
+            margin-top: 50px;
+            color: #37474f;
+            font-size: 0.82em;
+            font-style: italic;
+        }
+        .home-features {
+            display: flex;
+            gap: 24px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 700px;
+        }
+        .feature-pill {
+            background: rgba(0,0,30,0.6);
+            border: 1px solid rgba(79,195,247,0.2);
+            border-radius: 30px;
+            padding: 8px 18px;
+            font-size: 0.82em;
+            color: #90caf9;
+        }
+    </style>
+</head>
+<body class="home-body">
+
+    <div class="home-logo">🕵️ ÉCLYPSE</div>
+    <p class="home-tagline">
+        Dans la galaxie Éclypse, 40 000 âmes ont disparu sans laisser de trace.<br>
+        Vous êtes le dernier Détective. La vérité vous attend.
+    </p>
+
+    <div class="home-stats">
+        <div class="stat-box">
+            <span class="stat-value">5</span>
+            <span class="stat-label">DOSSIERS</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value" th:text="${totalDetectives}">0</span>
+            <span class="stat-label">DÉTECTIVES</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value">👑</span>
+            <span class="stat-label">GRANDMASTER</span>
+        </div>
+    </div>
+
+    <div class="home-features">
+        <span class="feature-pill">🃏 Jeu de cartes logique</span>
+        <span class="feature-pill">⏱ Chrono sous pression</span>
+        <span class="feature-pill">💎 Système de tiers</span>
+        <span class="feature-pill">🌍 Classement mondial</span>
+        <span class="feature-pill">🧠 5 niveaux de difficulté</span>
+    </div>
+
+    <a href="/login" class="btn-play">▶ JOUER</a>
+
+    <p class="home-footer-text">
+        Déjà un compte ?
+        <a href="/login" style="color:#4fc3f7">Connecte-toi</a> ·
+        <a href="/leaderboard" style="color:#4fc3f7">Classement mondial</a>
+    </p>
+
+</body>
+</html>

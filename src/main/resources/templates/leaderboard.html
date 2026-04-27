@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éclypse — Classement Mondial</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+     <th:block th:replace="layout :: baseHead"></th:block>
+    <style>
+        .lb-body { display: block; min-height: 100vh; }
+
+        .lb-header {
+            background: rgba(0,0,30,0.92);
+            border-bottom: 2px solid rgba(79,195,247,0.4);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .lb-header h1 { font-size: 1.8em; color: #4fc3f7; letter-spacing: 4px; margin: 0; }
+        .lb-header-actions { display: flex; gap: 14px; align-items: center; }
+        .lb-back {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(79,195,247,0.3);
+            color: #cce;
+            padding: 9px 20px; border-radius: 8px;
+            text-decoration: none; font-size: 0.88em;
+            transition: all 0.2s;
+        }
+        .lb-back:hover { background: rgba(79,195,247,0.15); }
+
+        .lb-hero {
+            text-align: center;
+            padding: 32px 20px 20px;
+            color: #90caf9;
+            font-style: italic;
+        }
+        .lb-hero h2 { font-size: 2em; color: #fff; letter-spacing: 3px; margin-bottom: 6px; }
+        .lb-total { font-size: 0.9em; color: #546e7a; margin-top: 6px; }
+
+        /* Rang du joueur connecté */
+        .my-rank-box {
+            max-width: 600px;
+            margin: 0 auto 28px;
+            background: rgba(21,101,192,0.15);
+            border: 2px solid rgba(79,195,247,0.5);
+            border-radius: 14px;
+            padding: 16px 24px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(79,195,247,0.15);
+        }
+        .my-rank-box p { color: #90caf9; margin: 4px 0; font-size: 0.92em; }
+        .my-rank-box strong { color: #4fc3f7; font-size: 1.3em; }
+
+        /* Tableau */
+        .lb-container { max-width: 780px; margin: 0 auto; padding: 0 20px 60px; }
+
+        .lb-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+        }
+        .lb-table th {
+            color: #546e7a;
+            font-size: 0.72em;
+            letter-spacing: 3px;
+            padding: 8px 14px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+        .lb-table td {
+            padding: 14px 16px;
+            background: rgba(0,0,40,0.6);
+            border: 1px solid rgba(79,195,247,0.1);
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .lb-table tr td:first-child { border-radius: 10px 0 0 10px; }
+        .lb-table tr td:last-child  { border-radius: 0 10px 10px 0; }
+
+        .lb-table tbody tr:hover td { background: rgba(21,101,192,0.15); border-color: rgba(79,195,247,0.3); }
+
+        /* Ligne du joueur connecté */
+        .lb-table tr.is-me td {
+            background: rgba(21,101,192,0.25);
+            border-color: rgba(79,195,247,0.5);
+        }
+
+        /* Rang */
+        .rank-num { font-size: 1.1em; font-weight: bold; color: #cce; }
+        .rank-1 { color: #ffd740; font-size: 1.5em; }
+        .rank-2 { color: #b0bec5; font-size: 1.4em; }
+        .rank-3 { color: #a1887f; font-size: 1.3em; }
+
+        /* Tier badge */
+        .tier-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78em;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border: 1px solid;
+        }
+        .tier-Grandmaster { color: #ff6d00; border-color: #ff6d00; background: rgba(255,109,0,0.12); }
+        .tier-Diamond     { color: #00e5ff; border-color: #00e5ff; background: rgba(0,229,255,0.1); }
+        .tier-Platinum    { color: #b0bec5; border-color: #b0bec5; background: rgba(176,190,197,0.1); }
+        .tier-Gold        { color: #ffd740; border-color: #ffd740; background: rgba(255,215,64,0.1); }
+        .tier-Silver      { color: #cfd8dc; border-color: #cfd8dc; background: rgba(207,216,220,0.08); }
+        .tier-Bronze      { color: #a1887f; border-color: #a1887f; background: rgba(161,136,127,0.1); }
+
+        .lb-username { color: #e0e0e0; font-weight: bold; }
+        .lb-score    { color: #ffd54f; font-weight: bold; }
+        .lb-you-badge {
+            margin-left: 8px;
+            font-size: 0.7em;
+            color: #4fc3f7;
+            letter-spacing: 1px;
+            background: rgba(79,195,247,0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Podium top 3 */
+        .podium-row-1 td { border-top: 2px solid rgba(255,215,64,0.5); }
+        .podium-row-2 td { border-top: 2px solid rgba(176,190,197,0.4); }
+        .podium-row-3 td { border-top: 2px solid rgba(161,136,127,0.4); }
+
+        /* ── Bouton musique fond ─────────────────────────── */
+        .btn-bg-sound {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(79,195,247,0.3);
+            color: #4fc3f7;
+            width: 36px; height: 36px; border-radius: 50%;
+            font-size: 1.1em; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-bg-sound:hover { background: rgba(79,195,247,0.15); }
+        .btn-bg-sound.muted { opacity: 0.45; border-color: rgba(239,83,80,0.3); color: #ef5350; }
+    </style>
+    <script th:src="@{/js/sound.js}"></script>
+</head>
+<body class="lb-body levels-body">
+
+    <div class="lb-header">
+        <h1>🏆 CLASSEMENT MONDIAL</h1>
+        <div class="lb-header-actions">
+            <button class="btn-bg-sound" id="btnBgSound" onclick="toggleBgSound()">🔊</button>
+            <a href="/leaderboard" class="lb-back" onclick="location.reload()">🔄 Actualiser</a>
+            <a th:if="${joueur != null}" href="/levels" class="lb-back">🗂 Mes dossiers</a>
+            <a th:if="${joueur == null}" href="/login" class="lb-back">🕵️ Se connecter</a>
+        </div>
+    </div>
+
+    <div class="lb-hero">
+        <h2>🌌 DÉTECTIVES DU COSMOS</h2>
+        <p>Les meilleurs enquêteurs de la galaxie Éclypse</p>
+        <p class="lb-total">
+            <span th:text="${totalJoueurs}">0</span> détectives inscrits
+        </p>
+    </div>
+
+    <!-- Rang du joueur connecté -->
+    <div class="lb-container">
+        <div class="my-rank-box" th:if="${joueur != null}">
+            <p>Ton rang actuel, <strong th:text="${joueur.username}">Détective</strong></p>
+            <p>🌍 <strong>#<span th:text="${rangJoueur}">?</span></strong>
+               mondial · Score total : <strong th:text="${joueur.scoreTotal}">0</strong> pts</p>
+        </div>
+
+        <table class="lb-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Détective</th>
+                    <th>Tier</th>
+                    <th>Score total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="j, stat : ${topJoueurs}"
+                    th:classappend="${joueur != null and j.id == joueur.id} ? 'is-me' : ''"
+                    th:class="${stat.index == 0} ? 'podium-row-1' : (${stat.index == 1} ? 'podium-row-2' : (${stat.index == 2} ? 'podium-row-3' : ''))">
+
+                    <td>
+                        <span th:if="${stat.index == 0}" class="rank-num rank-1">🥇</span>
+                        <span th:if="${stat.index == 1}" class="rank-num rank-2">🥈</span>
+                        <span th:if="${stat.index == 2}" class="rank-num rank-3">🥉</span>
+                        <span th:if="${stat.index >= 3}"  class="rank-num"
+                              th:text="${stat.index + 1}">4</span>
+                    </td>
+
+                    <td>
+                        <span class="lb-username" th:text="${j.username}">Détective</span>
+                        <span class="lb-you-badge"
+                              th:if="${joueur != null and j.id == joueur.id}">VOUS</span>
+                    </td>
+
+                    <td>
+                        <span class="tier-badge"
+                              th:classappend="'tier-' + ${j.tier}"
+                              th:text="${j.tier}">
+                        </span>
+                    </td>
+                    <td>
+                        <span class="lb-score" th:text="${j.scoreTotal + ' pts'}">0 pts</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(topJoueurs)}"
+           style="text-align:center; color:#546e7a; padding:40px; font-style:italic;">
+            Aucun détective classé pour le moment. Sois le premier !
+        </p>
+    </div>
+
+</body>
+</html>

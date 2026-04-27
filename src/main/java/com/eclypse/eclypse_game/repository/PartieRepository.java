@@ -10,9 +10,12 @@ import java.util.Optional;
 @Repository
 public interface PartieRepository extends JpaRepository<PartieSauvegardee, Long> {
 
-    // Rechercher une sauvegarde d'un joueur pour un niveau donné
+    
     Optional<PartieSauvegardee> findByJoueurAndNiveauNumero(Joueur joueur, int niveauNumero);
 
-    // Rechercher toutes les sauvegardes d'un joueur
+    
     List<PartieSauvegardee> findByJoueur(Joueur joueur);
+    
+    List<PartieSauvegardee> findByJoueurAndStatus(Joueur joueur, String status);
+    
 }
